@@ -2,6 +2,7 @@
 
 
 let windowScroll = window.scrollY;
+let windowWidth = window.innerWidth;
 let navbar = document.querySelector('.navbar');
 let logo = document.querySelector('#logo');
 let navLinks = document.querySelectorAll('.navLink');
@@ -42,10 +43,14 @@ function navbarStylesWhenZero() {
 };
 
 
-if (windowScroll > 0)
+if (windowWidth <= 1000 || (windowWidth <= 1000 && windowScroll == 0))
     navbarStylesWhenScroll();
-else
-    navbarStylesWhenZero();
+else {
+    if (windowScroll > 0)
+        navbarStylesWhenScroll();
+    else
+        navbarStylesWhenZero();
+};
 
 
 window.addEventListener('scroll', () => {
@@ -53,6 +58,24 @@ window.addEventListener('scroll', () => {
 
     if (currentWindowScroll > 0)
         navbarStylesWhenScroll();
-    else
-        navbarStylesWhenZero();
+    else {
+        if (windowWidth <= 1000)
+            navbarStylesWhenScroll();
+        else
+            navbarStylesWhenZero();
+    }
+});
+
+
+window.addEventListener('resize', () => {
+    let currentWindowWidth = window.innerWidth;
+
+    if (currentWindowWidth <= 1000 || (currentWindowWidth <= 1000 && currentWindowScroll == 0))
+        navbarStylesWhenScroll();
+    else {
+        if (windowScroll > 0)
+            navbarStylesWhenScroll();
+        else
+            navbarStylesWhenZero();
+    }
 });

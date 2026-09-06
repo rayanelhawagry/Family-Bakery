@@ -1,3 +1,6 @@
+@media all and (width <=1000px) {}
+
+
 @media all and (width < 768px) {
 
     .about .container,
