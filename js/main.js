@@ -79,3 +79,30 @@ window.addEventListener('resize', () => {
             navbarStylesWhenZero();
     }
 });
+
+
+// ---------- Mobile Menu Toggle ----------
+const menuToggle = document.querySelector('#menuToggle');
+const navLinksWrapper = document.querySelector('#navLinks');
+const menuIcon = menuToggle.querySelector('i');
+
+function setMenu(open) {
+    navLinksWrapper.classList.toggle('active', open);
+    menuToggle.setAttribute('aria-expanded', open);
+    menuIcon.classList.toggle('fa-bars', !open);
+    menuIcon.classList.toggle('fa-xmark', open);
+}
+
+menuToggle.addEventListener('click', () => {
+    setMenu(!navLinksWrapper.classList.contains('active'));
+});
+
+// Close the menu after clicking a link
+navLinks.forEach((link) => {
+    link.addEventListener('click', () => setMenu(false));
+});
+
+// Close the menu if the screen grows past the breakpoint
+window.addEventListener('resize', () => {
+    if (window.innerWidth > 1000) setMenu(false);
+});

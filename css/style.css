@@ -86,6 +86,19 @@ a {
     }
 }
 
+.navbar .container .menu-toggle {
+    display: none;
+    background: none;
+    color: #303030;
+    font-size: 1.75rem;
+    cursor: pointer;
+    transition: color 0.3s;
+
+    &:hover {
+        color: #8E7754;
+    }
+}
+
 /* ================= Header ================= */
 .header {
     height: 130dvh;
