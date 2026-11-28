@@ -1,91 +1,62 @@
 "use strict";
 
+const BREAKPOINT = 1000;
 
-let windowScroll = window.scrollY;
-let windowWidth = window.innerWidth;
-let navbar = document.querySelector('.navbar');
-let logo = document.querySelector('#logo');
-let navLinks = document.querySelectorAll('.navLink');
-
-
-// windowScroll > 0
-function navbarStylesWhenScroll() {
-    navbar.style.cssText = 'background-color: white; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05)';
-    logo.src = './images/bakery-logo (dark).png';
-    navLinks.forEach((link) => {
-        link.style.cssText = 'color: black';
-        link.addEventListener('mouseenter', () => {
-            link.style.cssText = 'color: #8E7754';
-        });
-        link.addEventListener('mouseleave', () => {
-            link.style.cssText = 'color: black';
-        });
-    });
-};
-
-// windowScroll = 0
-function navbarStylesWhenZero() {
-    navbar.style.cssText = `
-    background-color: transparent;
-    box-shadow: none;
-    padding-top: 1rem;
-    padding-bottom: 1rem;`;
-    logo.src = './images/bakery-logo (light).png';
-    navLinks.forEach((link) => {
-        link.style.cssText = 'color: white';
-        link.addEventListener('mouseenter', () => {
-            link.style.cssText = 'color: #8E7754';
-        });
-        link.addEventListener('mouseleave', () => {
-            link.style.cssText = 'color: white';
-        });
-    });
-};
-
-
-if (windowWidth <= 1000 || (windowWidth <= 1000 && windowScroll == 0))
-    navbarStylesWhenScroll();
-else {
-    if (windowScroll > 0)
-        navbarStylesWhenScroll();
-    else
-        navbarStylesWhenZero();
-};
-
-
-window.addEventListener('scroll', () => {
-    let currentWindowScroll = window.scrollY;
-
-    if (currentWindowScroll > 0)
-        navbarStylesWhenScroll();
-    else {
-        if (windowWidth <= 1000)
-            navbarStylesWhenScroll();
-        else
-            navbarStylesWhenZero();
-    }
-});
-
-
-window.addEventListener('resize', () => {
-    let currentWindowWidth = window.innerWidth;
-
-    if (currentWindowWidth <= 1000 || (currentWindowWidth <= 1000 && currentWindowScroll == 0))
-        navbarStylesWhenScroll();
-    else {
-        if (windowScroll > 0)
-            navbarStylesWhenScroll();
-        else
-            navbarStylesWhenZero();
-    }
-});
-
-
-// ---------- Mobile Menu Toggle ----------
+const navbar = document.querySelector('.navbar');
+const logo = document.querySelector('#logo');
+const navLinks = document.querySelectorAll('.navLink');
 const menuToggle = document.querySelector('#menuToggle');
 const navLinksWrapper = document.querySelector('#navLinks');
 const menuIcon = menuToggle.querySelector('i');
 
+let isSolid = null;       // current navbar state (null = not applied yet)
+let linkColor = 'white';  // current link color, used by the hover handlers
+
+
+// ---------- Navbar Styles ----------
+function setNavbarSolid(solid) {
+    if (solid === isSolid) return; // nothing changed, skip DOM writes
+    isSolid = solid;
+
+    if (solid) {
+        navbar.style.cssText = 'background-color: white; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05)';
+        logo.src = './images/bakery-logo (dark).png';
+        linkColor = 'black';
+    } else {
+        navbar.style.cssText = `
+            background-color: transparent;
+            box-shadow: none;
+            padding-top: 1rem;
+            padding-bottom: 1rem;`;
+        logo.src = './images/bakery-logo (light).png';
+        linkColor = 'white';
+    }
+
+    navLinks.forEach((link) => {
+        link.style.color = linkColor;
+    });
+}
+
+function updateNavbar() {
+    // Solid on small screens, or whenever the page is scrolled
+    setNavbarSolid(window.innerWidth <= BREAKPOINT || window.scrollY > 0);
+}
+
+// Hover listeners are added once, and read the current color
+navLinks.forEach((link) => {
+    link.addEventListener('mouseenter', () => {
+        link.style.color = '#8E7754';
+    });
+    link.addEventListener('mouseleave', () => {
+        link.style.color = linkColor;
+    });
+});
+
+updateNavbar();
+window.addEventListener('scroll', updateNavbar);
+
+
+// ---------- Mobile Menu ----------
 function setMenu(open) {
     navLinksWrapper.classList.toggle('active', open);
     menuToggle.setAttribute('aria-expanded', open);
@@ -102,7 +73,9 @@ navLinks.forEach((link) => {
     link.addEventListener('click', () => setMenu(false));
 });
 
-// Close the menu if the screen grows past the breakpoint
+
+// ---------- Resize ----------
 window.addEventListener('resize', () => {
-    if (window.innerWidth > 1000) setMenu(false);
+    updateNavbar();
+    if (window.innerWidth > BREAKPOINT) setMenu(false);
 });
